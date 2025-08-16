@@ -1,0 +1,121 @@
+local player = game.Players.LocalPlayer
+
+local function createGUI()
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "AlexScriptsGUI"
+    screenGui.ResetOnSpawn = false
+    screenGui.Parent = player:WaitForChild("PlayerGui")
+
+    -- Main frame
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 220, 0, 120) -- smaller
+    frame.Position = UDim2.new(0.5, -110, 0.5, -60)
+    frame.BackgroundTransparency = 1
+    frame.Parent = screenGui
+    frame.Active = true
+    frame.Draggable = true
+
+    -- Background with gradient
+    local background = Instance.new("Frame")
+    background.Size = UDim2.new(1, 0, 1, 0)
+    background.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    background.Parent = frame
+
+    local uicorner = Instance.new("UICorner")
+    uicorner.CornerRadius = UDim.new(0, 15)
+    uicorner.Parent = background
+
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 100, 100)), -- red
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 200, 100)), -- orange
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(100, 200, 255)) -- blue
+    }
+    gradient.Rotation = 45
+    gradient.Parent = background
+
+    -- Title
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 35)
+    title.Position = UDim2.new(0, 0, 0, 0)
+    title.BackgroundTransparency = 1
+    title.Text = "Alex Scripts"
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 20
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.Parent = frame
+
+    -- Spawn Button
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0, 180, 0, 40)
+    button.Position = UDim2.new(0, 20, 0, 70)
+    button.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    button.Text = "Spawn Blocks"
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.TextScaled = true
+    button.Font = Enum.Font.GothamSemibold
+    button.Parent = frame
+
+    local buttonCorner = Instance.new("UICorner")
+    buttonCorner.CornerRadius = UDim.new(0, 12)
+    buttonCorner.Parent = button
+
+    -- Hover effect with color change
+    button.MouseEnter:Connect(function()
+        button.BackgroundColor3 = Color3.fromRGB(100, 150, 255)
+    end)
+    button.MouseLeave:Connect(function()
+        button.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    end)
+
+    -- Block Settings
+    local blockSize = Vector3.new(8, 2, 8)
+    local catDecalId = "rbxassetid://7699178686"
+    local blockLifetime = 10
+    local spawnInterval = 0.1
+    local spawning = false
+
+    local function spawnBlock()
+        local character = player.Character
+        if not character then return end
+        local hrp = character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+
+        local block = Instance.new("Part")
+        block.Size = blockSize
+        block.Anchored = true
+        block.CanCollide = true
+        block.Position = hrp.Position - Vector3.new(0, hrp.Size.Y/2 + block.Size.Y/2, 0)
+        block.Parent = workspace
+
+        local decal = Instance.new("Decal")
+        decal.Texture = catDecalId
+        decal.Face = Enum.NormalId.Top
+        decal.Parent = block
+
+        task.delay(blockLifetime, function()
+            if block and block.Parent then
+                block:Destroy()
+            end
+        end)
+    end
+
+    -- Hold button to spawn blocks
+    button.MouseButton1Down:Connect(function()
+        spawning = true
+        while spawning do
+            spawnBlock()
+            task.wait(spawnInterval)
+        end
+    end)
+    button.MouseButton1Up:Connect(function()
+        spawning = false
+    end)
+end
+
+createGUI()
+
+-- Rebind GUI after respawn
+player.CharacterAdded:Connect(function()
+    createGUI()
+end)
